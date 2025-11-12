@@ -1,0 +1,10 @@
+test*
+tests/.*
+tmp/.*
+gsync
+deploy.py
+tests
+sourceme.sh
+gitignore_parser.py
+.deployignore
+.vscode/.*

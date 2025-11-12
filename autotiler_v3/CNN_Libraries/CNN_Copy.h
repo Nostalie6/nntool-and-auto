@@ -1,0 +1,680 @@
+/*
+ * Copyright (C) 2021 GreenWaves Technologies
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+
+
+#ifndef __CNN_COPY_H__
+#define __CNN_COPY_H__
+#include "at_api.h"
+#include "CNN_Defines.h"
+#include "CNN_FloatType.h"
+#include "CNN_Defines_fp16.h"
+
+typedef struct {
+	void *__restrict__ In;           /**< Input matrix */
+	void *__restrict__ Out;          /**< Output matrix */
+	unsigned int N;                         /**< Number of elements */
+} KerCopy_void_T;
+
+typedef struct {
+	void *__restrict__ In;           /**< Input matrix */
+	void *__restrict__ Out;          /**< Output matrix */
+	unsigned int Size;                         /**< Number of elements to copy */
+	unsigned int Length;                         /**< Number of elements in each line */
+	unsigned int Stride;                         /**< Number of elements to skip from input between two line */
+} KerCopy2D_void_T;
+
+typedef struct {
+	void *__restrict__ In;           /**< Input matrix */
+	void *__restrict__ Out;          /**< Output matrix */
+	unsigned int NTile;              /**< Number of input elements in this tile */
+	unsigned int NRepeat;            /**< Number of times to repeat the input */
+} KerRepeat_void_T;
+
+typedef struct {
+    char *__restrict__ Out;
+    unsigned short int H;
+    char *__restrict__ In1;
+    unsigned short int W1;
+    char *__restrict__ In2;
+    unsigned short int W2;
+    char *__restrict__ In3;
+    unsigned short int W3;
+    char *__restrict__ In4;
+    unsigned short int W4;
+    unsigned char DataSize;
+} CNN_Concat_Width_Arg_T;
+
+typedef struct {
+    char *__restrict__ In;
+    unsigned short int H;
+    char *__restrict__ Out1;
+    unsigned short int W1;
+    char *__restrict__ Out2;
+    unsigned short int W2;
+    char *__restrict__ Out3;
+    unsigned short int W3;
+    char *__restrict__ Out4;
+    unsigned short int W4;
+    unsigned char DataSize;
+} CNN_Split_Width_Arg_T;
+
+typedef struct {
+	short int *__restrict__ In;		/**< Input matrix */
+	short int *__restrict__ Out;		/**< Output matrix */
+	unsigned int Feat;			/**< Number of matrices */
+	unsigned int W;				/**< Matrix width */
+	unsigned int H;				/**< Matrix height */
+	unsigned char Sx;			/**< Stride for W dimension */
+	unsigned char Sy;			/**< Stride for H dimension */
+} KerMatTranspose_fp_T;
+
+typedef struct {
+	unsigned short *__restrict__ In;           /**< Input matrix */
+	signed char *__restrict__ Out0;          /**< Output matrix */
+	signed char *__restrict__ Out1;          /**< Output matrix */
+	signed char *__restrict__ Out2;          /**< Output matrix */
+	unsigned int W;                         /**< Matrix width */
+	unsigned int H;                         /**< Matrix height */
+} KerNormRGB565_fps_T;
+
+typedef struct {
+	unsigned char *__restrict__ In;           /**< Input matrix */
+	signed char *__restrict__ Out0;          /**< Output matrix */
+	signed char *__restrict__ Out1;          /**< Output matrix */
+	signed char *__restrict__ Out2;          /**< Output matrix */
+	unsigned int W;                         /**< Matrix width */
+	unsigned int H;                         /**< Matrix height */
+} KerNormRGB888_fps_T;
+
+typedef struct {
+	unsigned char *__restrict__ In;         /**< Input matrix */
+	signed short int *__restrict__ Out0;    /**< Output matrix */
+	signed short int *__restrict__ Out1;    /**< Output matrix */
+	signed short int *__restrict__ Out2;    /**< Output matrix */
+	unsigned int W;                         /**< Matrix width */
+	unsigned int H;                         /**< Matrix height */
+} KerNormRGB16_fp_T;
+
+typedef struct {
+	unsigned char *__restrict__ In;           /**< Input matrix */
+	signed char *__restrict__ Out;          /**< Output matrix */
+	unsigned int W;                         /**< Matrix width */
+	unsigned int H;                         /**< Matrix height */
+} KerNormBW_fps_T;
+
+typedef struct {
+	unsigned char *__restrict__ In;         /**< Input matrix */
+	signed short int *__restrict__ Out;     /**< Output matrix */
+	unsigned int W;                         /**< Matrix width */
+	unsigned int H;                         /**< Matrix height */
+} KerNormBW_fp_T;
+
+
+// Quantize conversion
+typedef struct {
+	void *__restrict__ In;
+	void *__restrict__ Out;
+	unsigned short int W;
+	unsigned short int H;
+    signed char *__restrict__ Infos;
+} CNN_Quantize_T;
+
+// signed short -> unsigned short
+typedef struct {
+	signed short *__restrict__ In;
+	unsigned short *__restrict__ Out;
+	unsigned short int W;
+	unsigned short int H;
+    signed char *__restrict__ Infos;
+} CNN_FpUFp_T;
+
+// unsigned short -> signed short
+typedef struct {
+	unsigned short *__restrict__ In;
+	signed short *__restrict__ Out;
+	unsigned short int W;
+	unsigned short int H;
+    signed char *__restrict__ Infos;
+} CNN_UFpFp_T;
+
+// signed short -> signed char
+typedef struct {
+	signed short *__restrict__ In;
+	signed char *__restrict__ Out;
+	unsigned short int W;
+	unsigned short int H;
+    signed char *__restrict__ Infos;
+} CNN_FpFps_T;
+
+// signed short -> unsigned char
+typedef struct {
+	signed short *__restrict__ In;
+	unsigned char *__restrict__ Out;
+	unsigned short int W;
+	unsigned short int H;
+    signed char *__restrict__ Infos;
+} CNN_FpUFps_T;
+
+// unsigned short -> signed char
+typedef struct {
+	unsigned short *__restrict__ In;
+	signed char *__restrict__ Out;
+	unsigned short int W;
+	unsigned short int H;
+    signed char *__restrict__ Infos;
+} CNN_UFpFps_T;
+
+// unsigned short -> unsigned char
+typedef struct {
+	unsigned short *__restrict__ In;
+	unsigned char *__restrict__ Out;
+	unsigned short int W;
+	unsigned short int H;
+    signed char *__restrict__ Infos;
+} CNN_UFpUFps_T;
+
+// signed char -> unsigned char
+typedef struct {
+	signed char *__restrict__ In;
+	unsigned char *__restrict__ Out;
+	unsigned short int W;
+	unsigned short int H;
+    signed char *__restrict__ Infos;
+} CNN_FpsUFps_T;
+
+// signed char -> signed char
+typedef struct {
+	signed char *__restrict__ In;
+	signed char *__restrict__ Out;
+	unsigned short int W;
+	unsigned short int H;
+    signed char *__restrict__ Infos;
+} CNN_FpsFps_T;
+
+// unsigned char -> unsigned char
+typedef struct {
+	unsigned char *__restrict__ In;
+	unsigned char *__restrict__ Out;
+	unsigned short int W;
+	unsigned short int H;
+    signed char *__restrict__ Infos;
+} CNN_UFpsUFps_T;
+
+// unsigned char -> signed char
+typedef struct {
+	unsigned char *__restrict__ In;
+	signed char *__restrict__ Out;
+	unsigned short int W;
+	unsigned short int H;
+    signed char *__restrict__ Infos;
+} CNN_UFpsFps_T;
+
+// signed char -> signed short
+typedef struct {
+	signed char *__restrict__ In;
+	signed short *__restrict__ Out;
+	unsigned short int W;
+	unsigned short int H;
+    signed char *__restrict__ Infos;
+} CNN_FpsFp_T;
+
+// unsigned char -> signed short
+typedef struct {
+	unsigned char *__restrict__ In;
+	signed short *__restrict__ Out;
+	unsigned short int W;
+	unsigned short int H;
+    signed char *__restrict__ Infos;
+} CNN_UFpsFp_T;
+
+// signed char -> unsigned short
+typedef struct {
+	signed char *__restrict__ In;
+	unsigned short *__restrict__ Out;
+	unsigned short int W;
+	unsigned short int H;
+    signed char *__restrict__ Infos;
+} CNN_FpsUFp_T;
+
+// unsigned char -> unsigned short
+typedef struct {
+	unsigned char *__restrict__ In;
+	unsigned short *__restrict__ Out;
+	unsigned short int W;
+	unsigned short int H;
+    signed char *__restrict__ Infos;
+} CNN_UFpsUFp_T;
+
+// signed short -> signed short
+typedef struct {
+	signed short *__restrict__ In;
+	signed short *__restrict__ Out;
+	unsigned short int W;
+	unsigned short int H;
+    signed char *__restrict__ Infos;
+} CNN_FpFp_T;
+
+// unsigned short -> unsigned short
+typedef struct {
+	unsigned short *__restrict__ In;
+	unsigned short *__restrict__ Out;
+	unsigned short int W;
+	unsigned short int H;
+    signed char *__restrict__ Infos;
+} CNN_UFpUFp_T;
+
+// float16 -> signed short
+typedef struct {
+	F16 *__restrict__ In;
+	short int *__restrict__ Out;
+	unsigned short int W;
+	unsigned short int H;
+    signed char *__restrict__ Infos;
+} CNN_Float16Fp_T;
+
+// float16 -> unsigned short
+typedef struct {
+	F16 *__restrict__ In;
+	unsigned short int *__restrict__ Out;
+	unsigned short int W;
+	unsigned short int H;
+    signed char *__restrict__ Infos;
+} CNN_Float16UFp_T;
+
+// float16 -> signed char
+typedef struct {
+	F16 *__restrict__ In;
+	signed char *__restrict__ Out;
+	unsigned short int W;
+	unsigned short int H;
+    signed char *__restrict__ Infos;
+} CNN_Float16Fps_T;
+
+// float16 -> unsigned char
+typedef struct {
+	F16 *__restrict__ In;
+	unsigned char *__restrict__ Out;
+	unsigned short int W;
+	unsigned short int H;
+    signed char *__restrict__ Infos;
+} CNN_Float16UFps_T;
+
+// signed short -> float16
+typedef struct {
+	short int *__restrict__ In;
+	void *__restrict__ Out;
+	unsigned short int W;
+	unsigned short int H;
+    signed char *__restrict__ Infos;
+} CNN_FpFloat16_T;
+
+// unsigned short -> float16
+typedef struct {
+	unsigned short int *__restrict__ In;
+	void *__restrict__ Out;
+	unsigned short int W;
+	unsigned short int H;
+    signed char *__restrict__ Infos;
+} CNN_UFpFloat16_T;
+
+// signed char -> float16
+typedef struct {
+	signed char *__restrict__ In;
+	F16 *__restrict__ Out;
+	unsigned short int W;
+	unsigned short int H;
+    signed char *__restrict__ Infos;
+} CNN_FpsFloat16_T;
+
+// unsigned char -> float16
+typedef struct {
+	unsigned char *__restrict__ In;
+	F16 *__restrict__ Out;
+	unsigned short int W;
+	unsigned short int H;
+    signed char *__restrict__ Infos;
+} CNN_UFpsFloat16_T;
+
+// float32 -> signed short
+typedef struct {
+	float *__restrict__ In;
+	short int *__restrict__ Out;
+	unsigned short int W;
+	unsigned short int H;
+    signed char *__restrict__ Infos;
+} CNN_Float32Fp_T;
+
+// float32 -> unsigned short
+typedef struct {
+	float *__restrict__ In;
+	unsigned short int *__restrict__ Out;
+	unsigned short int W;
+	unsigned short int H;
+    signed char *__restrict__ Infos;
+} CNN_Float32UFp_T;
+
+// float32 -> signed char
+typedef struct {
+	float *__restrict__ In;
+	signed char *__restrict__ Out;
+	unsigned short int W;
+	unsigned short int H;
+    signed char *__restrict__ Infos;
+} CNN_Float32Fps_T;
+
+// float32 -> unsigned char
+typedef struct {
+	float *__restrict__ In;
+	unsigned char *__restrict__ Out;
+	unsigned short int W;
+	unsigned short int H;
+    signed char *__restrict__ Infos;
+} CNN_Float32UFps_T;
+
+// signed short -> float32
+typedef struct {
+	short int *__restrict__ In;
+	float *__restrict__ Out;
+	unsigned short int W;
+	unsigned short int H;
+    signed char *__restrict__ Infos;
+} CNN_FpFloat32_T;
+
+// unsigned short -> float32
+typedef struct {
+	unsigned short int *__restrict__ In;
+	float *__restrict__ Out;
+	unsigned short int W;
+	unsigned short int H;
+    signed char *__restrict__ Infos;
+} CNN_UFpFloat32_T;
+
+// signed char -> float32
+typedef struct {
+	signed char *__restrict__ In;
+	float *__restrict__ Out;
+	unsigned short int W;
+	unsigned short int H;
+    signed char *__restrict__ Infos;
+} CNN_FpsFloat32_T;
+
+// unsigned char -> float32
+typedef struct {
+	unsigned char *__restrict__ In;
+	float *__restrict__ Out;
+	unsigned short int W;
+	unsigned short int H;
+    signed char *__restrict__ Infos;
+} CNN_UFpsFloat32_T;
+
+typedef struct {
+	void *__restrict__ In;
+	void *__restrict__ Indexes;
+	void *__restrict__ Out;
+	unsigned int InnerDim;
+	unsigned int InnerStride;
+	unsigned int IndexLength;
+	unsigned int OuterDim;
+} CNN_Gather_T;
+
+typedef struct {
+	void *__restrict__ In;
+	void *__restrict__ Out;
+	unsigned short int Features;
+	unsigned short int H;
+	unsigned short int W;
+	v4s Pad;
+	int PadValueI;
+	float PadValueF;
+} CNN_Padding_Arg_T;
+
+
+#define AT_INF_QUANT_ZERO_DIFF		0
+#define AT_INF_QUANT_SCALE			4
+#define AT_INF_QUANT_NORM			6
+
+extern void CNN_Copy_void(KerCopy_void_T *Arg);
+extern void CNN_Copy2D_void(KerCopy2D_void_T *Arg);
+extern void CNN_CopyDMA(void *__restrict__ In, void *__restrict__ Out, void *__restrict__ BufferL1, unsigned int Size);
+extern void CNN_Copy_UDMA(KerCopy_void_T *Arg);
+extern void CNN_Repeat_void(KerRepeat_void_T *Arg);
+extern void CNN_Concat_Width(CNN_Concat_Width_Arg_T *Arg);
+extern void CNN_Concat_Width3(CNN_Concat_Width_Arg_T *Arg);
+extern void CNN_ParConcat_Width(CNN_Concat_Width_Arg_T *Arg);
+extern void CNN_Split_Width(CNN_Split_Width_Arg_T *Arg);
+extern void CNN_Split_Width3(CNN_Split_Width_Arg_T *Arg);
+extern void CNN_ParSplit_Width(CNN_Split_Width_Arg_T *Arg);
+
+/* Transpose byte */
+extern void CNN_ParTranspose_fps(KerMatTranspose_fp_T *Arg);
+extern void CNN_ParTransposeSxSy_fps(KerMatTranspose_fp_T *Arg);
+extern void CNN_Transpose_fps(KerMatTranspose_fp_T *Arg);
+extern void CNN_TransposeSxSy_fps(KerMatTranspose_fp_T *Arg);
+
+/* Transpose short */
+extern void CNN_ParTranspose_fp(KerMatTranspose_fp_T *Arg);
+extern void CNN_ParTransposeSxSy_fp(KerMatTranspose_fp_T *Arg);
+extern void CNN_Transpose_fp(KerMatTranspose_fp_T *Arg);
+extern void CNN_TransposeSxSy_fp(KerMatTranspose_fp_T *Arg);
+
+/* CHW -> *, byte */
+extern void CNN_MatPermCHW2CWH_fps(KerMatTranspose_fp_T *Arg);
+extern void CNN_MatPermCHW2HWC_fps(KerMatTranspose_fp_T *Arg);
+extern void CNN_MatPermCHW2WHC_fps(KerMatTranspose_fp_T *Arg);
+extern void CNN_MatPermCHW2WCH_fps(KerMatTranspose_fp_T *Arg);
+extern void CNN_MatPermCHW2HCW_fps(KerMatTranspose_fp_T *Arg);
+
+/* CHW -> *, short */
+extern void CNN_MatPermCHW2CWH_fp(KerMatTranspose_fp_T *Arg);
+extern void CNN_MatPermCHW2HWC_fp(KerMatTranspose_fp_T *Arg);
+extern void CNN_MatPermCHW2WHC_fp(KerMatTranspose_fp_T *Arg);
+extern void CNN_MatPermCHW2WCH_fp(KerMatTranspose_fp_T *Arg);
+extern void CNN_MatPermCHW2HCW_fp(KerMatTranspose_fp_T *Arg);
+
+/* HWC -> *, byte */
+extern void CNN_MatPermHWC2HCW_fps(KerMatTranspose_fp_T *Arg);
+extern void CNN_MatPermHWC2WCH_fps(KerMatTranspose_fp_T *Arg);
+extern void CNN_MatPermHWC2WHC_fps(KerMatTranspose_fp_T *Arg);
+extern void CNN_MatPermHWC2CHW_fps(KerMatTranspose_fp_T *Arg);
+extern void CNN_MatPermHWC2CWH_fps(KerMatTranspose_fp_T *Arg);
+
+/* HWC -> *, short */
+extern void CNN_MatPermHWC2HCW_fp(KerMatTranspose_fp_T *Arg);
+extern void CNN_MatPermHWC2WCH_fp(KerMatTranspose_fp_T *Arg);
+extern void CNN_MatPermHWC2WHC_fp(KerMatTranspose_fp_T *Arg);
+extern void CNN_MatPermHWC2CHW_fp(KerMatTranspose_fp_T *Arg);
+extern void CNN_MatPermHWC2CWH_fp(KerMatTranspose_fp_T *Arg);
+
+extern void CNN_NormRGB565_offset_fps(KerNormRGB565_fps_T *Arg);
+extern void CNN_NormRGB565_shift_fps(KerNormRGB565_fps_T *Arg);
+extern void CNN_NormRGB888_offset_fps(KerNormRGB888_fps_T *Arg);
+extern void CNN_NormRGB888_shift_fps(KerNormRGB888_fps_T *Arg);
+extern void CNN_NormRGB16_fp(KerNormRGB16_fp_T *Arg);
+extern void CNN_NormBW_offset_fps(KerNormBW_fps_T *Arg);
+extern void CNN_NormBW_shift_fps(KerNormBW_fps_T *Arg);
+extern void CNN_NormBW_fp(KerNormBW_fp_T *Arg);
+
+/* Quantize kernels */
+extern void CNN_FpsUFps(CNN_FpsUFps_T *Args);
+extern void CNN_FpsFp(CNN_FpsFp_T * Arg);
+extern void CNN_FpsFpScaled(CNN_FpsFp_T * Arg);
+extern void CNN_FpsUFpScaled(CNN_FpsUFp_T * Arg);
+extern void CNN_FpsFpScaledPosNorm(CNN_FpsFp_T * Arg);
+extern void CNN_FpsUFpsScaled(CNN_FpsUFps_T * Arg);
+extern void CNN_FpsFpsScaled(CNN_FpsFps_T * Arg);
+
+extern void CNN_UFpsFps(CNN_UFpsFps_T *Args);
+extern void CNN_UFpFp(CNN_UFpFp_T * Arg);
+extern void CNN_UFpsFpScaled(CNN_UFpsFp_T * Arg);
+extern void CNN_UFpsUFpScaled(CNN_UFpsUFp_T * Arg);
+extern void CNN_UFpsUFp(CNN_UFpsUFp_T * Arg);
+extern void CNN_UFpsFpsScaled(CNN_UFpsFps_T * Arg);
+extern void CNN_UFpsUFpsScaled(CNN_UFpsUFps_T * Arg);
+
+extern void CNN_FpUFp(CNN_FpUFp_T * Arg);
+extern void CNN_FpFps(CNN_FpFps_T * Arg);
+extern void CNN_FpFpsScaled(CNN_FpFps_T * Arg);
+extern void CNN_FpUFpsScaled(CNN_FpUFps_T * Arg);
+extern void CNN_FpUFpScaled(CNN_FpUFp_T * Arg);
+extern void CNN_FpFpScaled(CNN_FpFp_T * Arg);
+extern void CNN_UFpUFpScaled(CNN_UFpUFp_T * Arg);
+
+extern void CNN_UFpUFpsScaled(CNN_UFpUFps_T * Arg);
+extern void CNN_UFpFpScaled(CNN_UFpFp_T * Arg);
+
+extern void CNN_UFpFpsScaled(CNN_UFpFps_T * Arg);
+extern void CNN_UFpUFps(CNN_UFpUFps_T * Arg);
+
+extern void CNN_IEEE16UFpSym(CNN_UFpFloat16_T *Arg);
+extern void CNN_IEEE16UFpASym(CNN_UFpFloat16_T *Arg);
+extern void CNN_BFloat16UFpSym(CNN_UFpFloat16_T *Arg);
+extern void CNN_BFloat16UFpASym(CNN_UFpFloat16_T *Arg);
+extern void CNN_IEEE16FpSym(CNN_UFpFloat16_T *Arg);
+extern void CNN_IEEE16FpASym(CNN_UFpFloat16_T *Arg);
+extern void CNN_BFloat16FpSym(CNN_UFpFloat16_T *Arg);
+extern void CNN_BFloat16FpASym(CNN_UFpFloat16_T *Arg);
+
+extern void CNN_Float16Fps(CNN_Float16Fps_T * Arg);
+extern void CNN_IEEE16Fps(CNN_Quantize_T *Arg);
+extern void CNN_BFloat16Fps(CNN_Quantize_T *Arg);
+extern void CNN_IEEE16FpsSym(CNN_Quantize_T *Arg);
+extern void CNN_BFloat16FpsSym(CNN_Quantize_T *Arg);
+
+extern void CNN_Float16UFps(CNN_Float16UFps_T * Arg);
+extern void CNN_IEEE16UFps(CNN_Quantize_T *Arg);
+extern void CNN_BFloat16UFps(CNN_Quantize_T *Arg);
+extern void CNN_IEEE16UFpsSym(CNN_Quantize_T *Arg);
+extern void CNN_BFloat16UFpsSym(CNN_Quantize_T *Arg);
+
+extern void CNN_UFpIEEE16Sym(CNN_UFpFloat16_T *Arg);
+extern void CNN_UFpIEEE16ASym(CNN_UFpFloat16_T *Arg);
+extern void CNN_UFpBFloat16Sym(CNN_UFpFloat16_T *Arg);
+extern void CNN_UFpBFloat16ASym(CNN_UFpFloat16_T *Arg);
+
+extern void CNN_FpIEEE16Sym(CNN_FpFloat16_T *Arg);
+extern void CNN_FpIEEE16ASym(CNN_FpFloat16_T *Arg);
+extern void CNN_FpBFloat16Sym(CNN_FpFloat16_T *Arg);
+extern void CNN_FpBFloat16ASym(CNN_FpFloat16_T *Arg);
+
+extern void CNN_FpsFloat16(CNN_FpsFloat16_T * Arg);
+
+extern void CNN_FpsIEEE16(CNN_Quantize_T *Arg);
+extern void CNN_FpsIEEE16Sym(CNN_Quantize_T *Arg);
+
+extern void CNN_FpsBFloat16(CNN_Quantize_T *Arg);
+extern void CNN_FpsBFloat16Sym(CNN_Quantize_T *Arg);
+
+extern void CNN_UFpsFloat16(CNN_UFpsFloat16_T * Arg);
+extern void CNN_UFpsIEEE16(CNN_Quantize_T *Arg);
+extern void CNN_UFpsIEEE16Sym(CNN_Quantize_T *Arg);
+extern void CNN_UFpsBFloat16(CNN_Quantize_T *Arg);
+extern void CNN_UFpsBFloat16Sym(CNN_Quantize_T *Arg);
+
+extern void CNN_FpFloat32(CNN_FpFloat32_T * Arg);
+extern void CNN_UFpFloat32(CNN_UFpFloat32_T * Arg);
+extern void CNN_FpsFloat32(CNN_FpsFloat32_T * Arg);
+extern void CNN_UFpsFloat32(CNN_UFpsFloat32_T * Arg);
+extern void CNN_IEEE16Float32(CNN_Quantize_T *Arg);
+
+extern void CNN_Float32Fp(CNN_Float32Fp_T * Arg);
+extern void CNN_Float32UFp(CNN_Float32UFp_T * Arg);
+extern void CNN_Float32Fps(CNN_Float32Fps_T * Arg);
+extern void CNN_Float32UFps(CNN_Float32UFps_T * Arg);
+extern void CNN_Float32IEEE16(CNN_Quantize_T *Arg);
+extern void CNN_Float32BFloat16(CNN_Quantize_T *Arg);
+
+extern void CNN_BFloat16IEEE16(CNN_Quantize_T *Arg);
+extern void CNN_IEEE16BFloat16(CNN_Quantize_T *Arg);
+extern void CNN_BFloat16Float32(CNN_Quantize_T *Arg);
+
+/* Gather kernels */
+extern void CNN_GatherElements_8_8_Outer(CNN_Gather_T * Arg);
+extern void CNN_GatherElements_16_8_Outer(CNN_Gather_T * Arg);
+extern void CNN_GatherElements_8_16_Outer(CNN_Gather_T * Arg);
+extern void CNN_GatherElements_16_16_Outer(CNN_Gather_T * Arg);
+extern void CNN_GatherElements_8_32_Outer(CNN_Gather_T * Arg);
+extern void CNN_GatherElements_16_32_Outer(CNN_Gather_T * Arg);
+
+extern void CNN_GatherElements_8_8_Middle(CNN_Gather_T * Arg);
+extern void CNN_GatherElements_16_8_Middle(CNN_Gather_T * Arg);
+extern void CNN_GatherElements_8_16_Middle(CNN_Gather_T * Arg);
+extern void CNN_GatherElements_16_16_Middle(CNN_Gather_T * Arg);
+extern void CNN_GatherElements_8_32_Middle(CNN_Gather_T * Arg);
+extern void CNN_GatherElements_16_32_Middle(CNN_Gather_T * Arg);
+
+extern void CNN_GatherElements_8_8_MiddlePar(CNN_Gather_T * Arg);
+extern void CNN_GatherElements_16_8_MiddlePar(CNN_Gather_T * Arg);
+extern void CNN_GatherElements_8_16_MiddlePar(CNN_Gather_T * Arg);
+extern void CNN_GatherElements_16_16_MiddlePar(CNN_Gather_T * Arg);
+extern void CNN_GatherElements_8_32_MiddlePar(CNN_Gather_T * Arg);
+extern void CNN_GatherElements_16_32_MiddlePar(CNN_Gather_T * Arg);
+
+extern void CNN_Gather_8_8_1D_Outer(CNN_Gather_T * Arg);
+extern void CNN_Gather_16_8_1D_Outer(CNN_Gather_T * Arg);
+extern void CNN_Gather_8_8_Batched_1D_Outer(CNN_Gather_T * Arg);
+extern void CNN_Gather_16_8_Batched_1D_Outer(CNN_Gather_T * Arg);
+extern void CNN_Gather_8_8_1D(CNN_Gather_T * Arg);
+extern void CNN_Gather_16_8_1D(CNN_Gather_T * Arg);
+
+extern void CNN_Gather_8_8_2D_Outer(CNN_Gather_T * Arg);
+extern void CNN_Gather_8_8_Batched_2D_Outer(CNN_Gather_T * Arg);
+
+extern void CNN_Gather_8_8_2D(CNN_Gather_T * Arg);
+
+extern void CNN_Gather_8_16_1D_Outer(CNN_Gather_T * Arg);
+extern void CNN_Gather_16_16_1D_Outer(CNN_Gather_T * Arg);
+extern void CNN_Gather_8_16_Batched_1D_Outer(CNN_Gather_T * Arg);
+extern void CNN_Gather_16_16_Batched_1D_Outer(CNN_Gather_T * Arg);
+extern void CNN_Gather_8_16_1D(CNN_Gather_T * Arg);
+extern void CNN_Gather_16_16_1D(CNN_Gather_T * Arg);
+
+extern void CNN_Gather_8_16_2D_Outer(CNN_Gather_T * Arg);
+extern void CNN_Gather_8_16_Batched_2D_Outer(CNN_Gather_T * Arg);
+
+extern void CNN_Gather_8_16_2D(CNN_Gather_T * Arg);
+
+extern void CNN_Gather_8_32_1D_Outer(CNN_Gather_T * Arg);
+extern void CNN_Gather_16_32_1D_Outer(CNN_Gather_T * Arg);
+extern void CNN_Gather_8_32_Batched_1D_Outer(CNN_Gather_T * Arg);
+extern void CNN_Gather_16_32_Batched_1D_Outer(CNN_Gather_T * Arg);
+extern void CNN_Gather_8_32_1D(CNN_Gather_T * Arg);
+extern void CNN_Gather_16_32_1D(CNN_Gather_T * Arg);
+
+extern void CNN_Gather_8_32_2D_Outer(CNN_Gather_T * Arg);
+extern void CNN_Gather_8_32_Batched_2D_Outer(CNN_Gather_T * Arg);
+
+extern void CNN_Gather_8_32_2D(CNN_Gather_T * Arg);
+
+/* Explicit Padding functions */
+extern void CNN_PadHWC_int8(CNN_Padding_Arg_T *Arg);
+extern void CNN_PadHWC_uint8(CNN_Padding_Arg_T *Arg);
+extern void CNN_PadCHW_int8(CNN_Padding_Arg_T *Arg);
+extern void CNN_PadCHW_uint8(CNN_Padding_Arg_T *Arg);
+extern void CNN_PadHWC_int16(CNN_Padding_Arg_T *Arg);
+extern void CNN_PadHWC_uint16(CNN_Padding_Arg_T *Arg);
+extern void CNN_PadCHW_int16(CNN_Padding_Arg_T *Arg);
+extern void CNN_PadCHW_uint16(CNN_Padding_Arg_T *Arg);
+extern void CNN_PadHWC_fp16(CNN_Padding_Arg_T *Arg);
+extern void CNN_PadHWC_f16(CNN_Padding_Arg_T *Arg);
+extern void CNN_PadHWC_f16a(CNN_Padding_Arg_T *Arg);
+
+extern void CNN_PadCHW_fp16(CNN_Padding_Arg_T *Arg);
+extern void CNN_PadCHW_f16(CNN_Padding_Arg_T *Arg);
+extern void CNN_PadCHW_f16a(CNN_Padding_Arg_T *Arg);
+
+#endif
+
